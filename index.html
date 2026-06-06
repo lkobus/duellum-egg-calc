@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Duellum — Crystal Calculator v2</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f14;
+      --surface: #151820;
+      --surface2: #1c2030;
+      --border: #2a2f45;
+      --text: #e2e8f0;
+      --muted: #7a8099;
+      --accent: #6366f1;
+      --accent-glow: rgba(99,102,241,.25);
+      --rainbow: linear-gradient(135deg,#a855f7,#6366f1,#06b6d4,#10b981);
+      --gold: #f59e0b;
+      --gold-bg: rgba(245,158,11,.12);
+      --blue-c: #3b82f6;
+      --blue-bg: rgba(59,130,246,.12);
+      --green: #10b981;
+      --red: #ef4444;
+      --yellow: #eab308;
+      --purple: #a855f7;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      background: var(--rainbow);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header .badge {
+      font-size: 11px;
+      background: var(--accent-glow);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 20px;
+      padding: 2px 10px;
+    }
+
+    header .badge-v2 {
+      font-size: 11px;
+      background: rgba(16,185,129,.15);
+      color: var(--green);
+      border: 1px solid rgba(16,185,129,.4);
+      border-radius: 20px;
+      padding: 2px 10px;
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 0;
+      min-height: calc(100vh - 57px);
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .content {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+    }
+
+    .card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .field-row:last-child { margin-bottom: 0; }
+    .field-row .field { margin-bottom: 0; }
+
+    .field-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .field-row-3:last-child { margin-bottom: 0; }
+    .field-row-3 .field { margin-bottom: 0; }
+
+    input[type="number"], input[type="range"], select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 8px 10px;
+      width: 100%;
+      font-size: 13px;
+      transition: border-color .2s;
+      outline: none;
+    }
+
+    input[type="number"]:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    input[type="range"] {
+      padding: 4px 0;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .range-val {
+      min-width: 42px;
+      text-align: right;
+      font-weight: 600;
+      color: var(--accent);
+      font-size: 13px;
+    }
+
+    .boost-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all .2s;
+      user-select: none;
+    }
+
+    .boost-toggle.active-boost {
+      border-color: var(--gold);
+      background: var(--gold-bg);
+    }
+
+    .boost-toggle.active-season {
+      border-color: var(--purple);
+      background: rgba(168,85,247,.12);
+    }
+
+    .boost-toggle .check {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+      transition: all .2s;
+    }
+
+    .boost-toggle.active-boost .check {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #000;
+    }
+
+    .boost-toggle.active-season .check {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #fff;
+    }
+
+    .boost-toggle .label { font-size: 13px; font-weight: 600; }
+    .boost-toggle .sub { font-size: 11px; color: var(--muted); }
+
+    .section-sep {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 4px 0;
+    }
+
+    .crystal-card {
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      border: 1px solid transparent;
+    }
+
+    .crystal-card.rainbow {
+      background: linear-gradient(135deg, rgba(168,85,247,.1), rgba(99,102,241,.1));
+      border-color: rgba(168,85,247,.3);
+    }
+
+    .crystal-card.golden {
+      background: var(--gold-bg);
+      border-color: rgba(245,158,11,.3);
+    }
+
+    .crystal-card.blue {
+      background: var(--blue-bg);
+      border-color: rgba(59,130,246,.3);
+    }
+
+    .crystal-name {
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .crystal-name.rainbow { background: var(--rainbow); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .crystal-name.golden { color: var(--gold); }
+    .crystal-name.blue { color: var(--blue-c); }
+
+    .crystal-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 12px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .crystal-stats span { color: var(--text); font-weight: 600; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .stat-label { font-size: 11px; color: var(--muted); font-weight: 500; margin-bottom: 6px; }
+    .stat-value { font-size: 22px; font-weight: 700; line-height: 1.1; }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    .stat-value.rainbow { background: var(--rainbow); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .stat-value.gold { color: var(--gold); }
+    .stat-value.blue { color: var(--blue-c); }
+    .stat-value.green { color: var(--green); }
+    .stat-value.red { color: var(--red); }
+    .stat-value.accent { color: var(--accent); }
+    .stat-value.purple { color: var(--purple); }
+
+    .cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .cmp-table th {
+      text-align: left;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cmp-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      vertical-align: top;
+    }
+
+    .cmp-table tr:last-child td { border-bottom: none; }
+    .cmp-table tr:hover td { background: rgba(99,102,241,.06); }
+
+    .winner { color: var(--green); font-weight: 700; }
+    .loser { color: var(--muted); }
+    .badge-win { background: rgba(16,185,129,.15); color: var(--green); border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 700; }
+    .badge-lose { background: rgba(239,68,68,.12); color: var(--red); border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 700; }
+
+    .proj-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .proj-table th {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .proj-table th:first-child { text-align: left; }
+
+    .proj-table td {
+      padding: 10px 8px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .proj-table td:first-child { text-align: left; font-weight: 600; }
+    .proj-table tr:last-child td { border-bottom: none; }
+    .proj-table tr:hover td { background: rgba(99,102,241,.06); }
+    .proj-table .better { color: var(--green); font-weight: 700; }
+    .proj-table .worse { color: var(--muted); }
+
+    .verdict {
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid;
+    }
+
+    .verdict.positive { background: rgba(16,185,129,.08); border-color: rgba(16,185,129,.3); }
+    .verdict.negative { background: rgba(239,68,68,.08); border-color: rgba(239,68,68,.3); }
+    .verdict.neutral  { background: rgba(234,179,8,.08);  border-color: rgba(234,179,8,.3);  }
+
+    .verdict-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .verdict.positive .verdict-title { color: var(--green); }
+    .verdict.negative .verdict-title { color: var(--red); }
+    .verdict.neutral  .verdict-title { color: var(--yellow); }
+    .verdict p { color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .verdict p strong { color: var(--text); }
+
+    .bar-wrap { margin-top: 8px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .bar-label span:last-child { font-weight: 700; color: var(--text); }
+    .bar-track { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width .4s; }
+
+    .sens-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .sens-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .sens-item .s-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .sens-item .s-value { font-size: 18px; font-weight: 700; }
+    .sens-item .s-note { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .save-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: opacity .2s;
+    }
+
+    .save-btn:hover { opacity: .85; }
+
+    .reset-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: all .2s;
+      margin-top: 6px;
+    }
+
+    .reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+    .rarity-bar {
+      display: flex;
+      height: 24px;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .rarity-bar .r-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width .3s;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .info-note {
+      background: rgba(99,102,241,.08);
+      border: 1px solid rgba(99,102,241,.2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .info-note strong { color: var(--text); }
+
+    @media (max-width: 900px) {
+      .main { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .sens-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .sens-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span style="font-size:22px">🔮</span>
+  <h1>Duellum — Crystal Calculator</h1>
+  <span class="badge">Análise de ROI</span>
+  <span class="badge-v2">v2</span>
+</header>
+
+<div class="main">
+
+  <aside class="sidebar">
+
+    <div class="card">
+      <div class="card-title"><span>⚙️</span> Sessão de Jogo</div>
+
+      <div class="field">
+        <label>Horas por dia jogando</label>
+        <input type="number" id="hoursPerDay" min="0.5" max="24" step="0.5" value="3" />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Duração mín. partida (min)</label>
+          <input type="number" id="matchMin" min="1" max="10" step="0.5" value="3" />
+        </div>
+        <div class="field">
+          <label>Duração máx. partida (min)</label>
+          <input type="number" id="matchMax" min="1" max="15" step="0.5" value="5" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Taxa de vitória: <span id="winRateLabel" style="color:var(--accent);font-weight:700">55%</span></label>
+        <div class="range-row">
+          <input type="range" id="winRate" min="10" max="90" step="5" value="55"
+            oninput="document.getElementById('winRateLabel').textContent=this.value+'%';compute()" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>% vitórias que geram Arco-Íris <span id="rcLabel" style="color:var(--purple);font-weight:700">20%</span></label>
+        <div class="range-row">
+          <input type="range" id="rainbowChance" min="5" max="60" step="5" value="20"
+            oninput="document.getElementById('rcLabel').textContent=this.value+'%';compute()" />
+        </div>
+        <div style="font-size:10px;color:var(--muted);margin-top:2px">Resto das vitórias = Dourado | Derrotas = sempre Azul</div>
+      </div>
+
+      <div class="field">
+        <label>Slots de cristal simultâneos</label>
+        <input type="number" id="crystalSlots" min="1" max="8" step="1" value="4" />
+      </div>
+
+      <hr class="section-sep" />
+
+      <div class="field" style="margin-bottom:8px">
+        <label style="margin-bottom:8px">Boost Pass</label>
+        <div class="boost-toggle" id="boostToggle" onclick="toggleBoost()">
+          <div class="check" id="boostCheck">✓</div>
+          <div>
+            <div class="label">🚀 Boost Pass Ativo</div>
+            <div class="sub">×3 ovos e estrelas dos cristais</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label style="margin-bottom:8px">Season Pass</label>
+        <div class="boost-toggle" id="seasonToggle" onclick="toggleSeason()">
+          <div class="check" id="seasonCheck"></div>
+          <div>
+            <div class="label">🎭 Season Pass Ativo</div>
+            <div class="sub">×2 ovos do banner apenas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>💎</span> Cristais — Custo de Abertura</div>
+      <div class="info-note" style="margin-bottom:12px">
+        Custo real do jogo para pular o timer de abertura. Editável caso o jogo atualize os valores.
+      </div>
+
+      <div class="crystal-card rainbow">
+        <div class="crystal-name rainbow">🌈 Arco-Íris</div>
+        <div class="crystal-stats" style="margin-bottom:8px">
+          Ovos: <span>800</span>
+          Estrelas: <span>38</span>
+          Tempo: <span>9h</span>
+          UR Chance: <span>5%</span>
+        </div>
+        <div class="field">
+          <label>Mogpay para abrir (skip)</label>
+          <input type="number" id="skipRainbow" min="0" max="10000" step="25" value="275" />
+        </div>
+      </div>
+
+      <div class="crystal-card golden">
+        <div class="crystal-name golden">✨ Dourado</div>
+        <div class="crystal-stats" style="margin-bottom:8px">
+          Ovos: <span>400</span>
+          Estrelas: <span>26</span>
+          Tempo: <span>6h</span>
+          UR Chance: <span>2.5%</span>
+        </div>
+        <div class="field">
+          <label>Mogpay para abrir (skip)</label>
+          <input type="number" id="skipGolden" min="0" max="10000" step="25" value="150" />
+        </div>
+      </div>
+
+      <div class="crystal-card blue">
+        <div class="crystal-name blue">💙 Azul</div>
+        <div class="crystal-stats" style="margin-bottom:8px">
+          Ovos: <span>200</span>
+          Estrelas: <span>12</span>
+          Tempo: <span>2h 30m</span>
+          UR Chance: <span>1%</span>
+        </div>
+        <div class="field">
+          <label>Mogpay para abrir (skip)</label>
+          <input type="number" id="skipBlue" min="0" max="10000" step="25" value="65" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🎫</span> Banner — Draw</div>
+
+      <div class="info-note" style="margin-bottom:12px">
+        <strong>1 draw = 150 mogpay</strong> → 1 habilidade (R / SR / UR) + ovos fixos por raridade.<br>
+        <span style="color:var(--purple)">Season Pass ×2</span> apenas nos ovos do banner.
+        Tickets (via estrelas) também servem para dar draw.
+      </div>
+
+      <div class="field">
+        <label>Custo por draw (mogpay)</label>
+        <input type="number" id="mogpayPerDraw" min="50" max="1000" step="50" value="150" />
+      </div>
+
+      <hr class="section-sep" style="margin-bottom:12px" />
+
+      <div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:10px">OVOS POR RARIDADE (por draw)</div>
+      <div class="field-row-3">
+        <div class="field">
+          <label>R — ovos</label>
+          <input type="number" id="eggsR" min="0" max="5000" step="10" value="220" />
+        </div>
+        <div class="field">
+          <label>SR — ovos</label>
+          <input type="number" id="eggsSR" min="0" max="5000" step="10" value="520" />
+        </div>
+        <div class="field">
+          <label>UR — ovos</label>
+          <input type="number" id="eggsUR" min="0" max="5000" step="50" value="1700" />
+        </div>
+      </div>
+
+      <hr class="section-sep" style="margin-bottom:12px" />
+
+      <div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:10px">TAXA DE DROP POR DRAW</div>
+      <div class="field-row">
+        <div class="field">
+          <label>% UR por draw</label>
+          <input type="number" id="pctUR" min="0" max="30" step="0.5" value="5" />
+        </div>
+        <div class="field">
+          <label>% SR por draw</label>
+          <input type="number" id="pctSR" min="0" max="60" step="1" value="20" />
+        </div>
+      </div>
+
+      <div id="bannerSimResult" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:11px;color:var(--muted);margin-top:4px;line-height:1.8"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>💰</span> Budget de Mogpay</div>
+      <div class="field">
+        <label>Budget diário de Mogpay</label>
+        <input type="number" id="mogpayBudget" min="0" max="100000" step="50" value="1500" />
+      </div>
+    </div>
+
+    <button class="save-btn" onclick="saveSettings()">💾 Salvar configurações</button>
+    <button class="reset-btn" onclick="resetSettings()">↺ Restaurar padrões</button>
+  </aside>
+
+  <main class="content">
+
+    <div class="card">
+      <div class="card-title"><span>📊</span> Produção Diária (Farming)</div>
+      <div class="stats-grid" id="dailyStats"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🎯</span> Distribuição de Cristais por Sessão</div>
+      <div id="crystalBars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>⚖️</span> Comparação: Skip Cristais vs Comprar Draws no Banner</div>
+      <div class="info-note" style="margin-bottom:14px">
+        Com o mesmo budget de mogpay por dia: qual rota gera mais ovos?<br>
+        <strong>Rota A:</strong> gasta mogpay pulando timers → abre mais cristais → ovos com <span style="color:var(--gold)">Boost ×3</span><br>
+        <strong>Rota B:</strong> gasta mogpay comprando draws no banner → ovos por raridade (R/SR/UR) com <span style="color:var(--purple)">Season ×2</span>
+      </div>
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th>Rota</th>
+            <th>Cristais abertos</th>
+            <th>Ovos cristais <span style="color:var(--gold)">(boost aqui)</span></th>
+            <th>Ovos banner <span style="color:var(--purple)">(season aqui)</span></th>
+            <th>Estrelas → Tickets</th>
+            <th>Total ovos/dia</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="cmpTableBody"></tbody>
+      </table>
+    </div>
+
+    <div id="verdictBox" class="verdict neutral">
+      <div class="verdict-title" id="verdictTitle">—</div>
+      <p id="verdictText">Ajuste os parâmetros para ver a análise.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📈</span> Projeção de Ovos no Tempo</div>
+      <table class="proj-table">
+        <thead>
+          <tr>
+            <th>Métrica</th>
+            <th>7 dias</th>
+            <th>14 dias</th>
+            <th>30 dias</th>
+            <th>90 dias</th>
+          </tr>
+        </thead>
+        <tbody id="projTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🔍</span> Análise de Sensibilidade / Eficiência</div>
+      <div class="sens-grid" id="sensGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🧮</span> Parâmetros da Sessão</div>
+      <div class="stats-grid" id="sessionStats"></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  const DEFAULTS = {
+    hoursPerDay: 3,
+    matchMin: 3,
+    matchMax: 5,
+    winRate: 55,
+    rainbowChance: 20,
+    crystalSlots: 4,
+    boostActive: true,
+    seasonPassActive: false,
+    mogpayBudget: 1500,
+    mogpayPerDraw: 150,
+    skipRainbow: 275,
+    skipGolden: 150,
+    skipBlue: 65,
+    eggsR: 220,
+    eggsSR: 520,
+    eggsUR: 1700,
+    pctUR: 5,
+    pctSR: 20,
+  };
+
+  const CRYSTALS = {
+    rainbow: { eggs: 800, stars: 38, hours: 9,   urChance: 0.05,  label: '🌈 Arco-Íris', skipKey: 'skipRainbow' },
+    golden:  { eggs: 400, stars: 26, hours: 6,   urChance: 0.025, label: '✨ Dourado',   skipKey: 'skipGolden'  },
+    blue:    { eggs: 200, stars: 12, hours: 2.5,  urChance: 0.01,  label: '💙 Azul',      skipKey: 'skipBlue'    },
+  };
+
+  let boostActive = true;
+  let seasonPassActive = false;
+
+  function loadSettings() {
+    const saved = localStorage.getItem('duellum_calc_v2');
+    if (!saved) return;
+    try {
+      const s = JSON.parse(saved);
+      Object.entries(s).forEach(([k, v]) => {
+        if (k === 'boostActive') { boostActive = v; return; }
+        if (k === 'seasonPassActive') { seasonPassActive = v; return; }
+        const el = document.getElementById(k);
+        if (!el) return;
+        el.value = v;
+        if (el.type === 'range') {
+          const lblId = k === 'winRate' ? 'winRateLabel' : 'rcLabel';
+          const lbl = document.getElementById(lblId);
+          if (lbl) lbl.textContent = v + '%';
+        }
+      });
+    } catch(e) {}
+    applyBoostUI();
+    applySeasonUI();
+  }
+
+  function saveSettings() {
+    const ids = Object.keys(DEFAULTS).filter(k => k !== 'boostActive' && k !== 'seasonPassActive');
+    const s = { boostActive, seasonPassActive };
+    ids.forEach(k => {
+      const el = document.getElementById(k);
+      if (el) s[k] = parseFloat(el.value) || el.value;
+    });
+    localStorage.setItem('duellum_calc_v2', JSON.stringify(s));
+    showToast('Configurações salvas!');
+  }
+
+  function resetSettings() {
+    localStorage.removeItem('duellum_calc_v2');
+    boostActive = DEFAULTS.boostActive;
+    seasonPassActive = DEFAULTS.seasonPassActive;
+    Object.entries(DEFAULTS).forEach(([k, v]) => {
+      if (k === 'boostActive' || k === 'seasonPassActive') return;
+      const el = document.getElementById(k);
+      if (!el) return;
+      el.value = v;
+      if (el.type === 'range') {
+        const lblId = k === 'winRate' ? 'winRateLabel' : 'rcLabel';
+        const lbl = document.getElementById(lblId);
+        if (lbl) lbl.textContent = v + '%';
+      }
+    });
+    applyBoostUI();
+    applySeasonUI();
+    compute();
+  }
+
+  function toggleBoost() { boostActive = !boostActive; applyBoostUI(); compute(); }
+  function toggleSeason() { seasonPassActive = !seasonPassActive; applySeasonUI(); compute(); }
+
+  function applyBoostUI() {
+    const t = document.getElementById('boostToggle');
+    const c = document.getElementById('boostCheck');
+    if (boostActive) { t.classList.add('active-boost'); c.textContent = '✓'; }
+    else { t.classList.remove('active-boost'); c.textContent = ''; }
+  }
+
+  function applySeasonUI() {
+    const t = document.getElementById('seasonToggle');
+    const c = document.getElementById('seasonCheck');
+    if (seasonPassActive) { t.classList.add('active-season'); c.textContent = '✓'; }
+    else { t.classList.remove('active-season'); c.textContent = ''; }
+  }
+
+  function showToast(msg) {
+    let t = document.getElementById('toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'toast';
+      t.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#6366f1;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:9999;transition:opacity .3s';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.opacity = '1';
+    setTimeout(() => t.style.opacity = '0', 2000);
+  }
+
+  function g(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+  function compute() {
+    const hoursPerDay    = g('hoursPerDay');
+    const matchMin       = g('matchMin');
+    const matchMax       = g('matchMax');
+    const winRatePct     = g('winRate');
+    const rainbowPct     = g('rainbowChance');
+    const crystalSlots   = g('crystalSlots');
+    const mogpayBudget   = g('mogpayBudget');
+    const mogpayPerDraw  = g('mogpayPerDraw') || 150;
+
+    const pctUR          = Math.min(g('pctUR'), 100);
+    const pctSR          = Math.min(g('pctSR'), 100 - pctUR);
+    const pctR           = Math.max(0, 100 - pctUR - pctSR);
+    const eggsR          = g('eggsR');
+    const eggsSR         = g('eggsSR');
+    const eggsUR         = g('eggsUR');
+
+    const boost       = boostActive ? 3 : 1;
+    const bannerMult  = seasonPassActive ? 2 : 1;
+
+    const avgMatchMin = (matchMin + matchMax) / 2;
+    const winRate     = winRatePct / 100;
+    const lossRate    = 1 - winRate;
+
+    const rainbowRate = (rainbowPct / 100) * winRate;
+    const goldenRate  = (1 - rainbowPct / 100) * winRate;
+    const blueRate    = lossRate;
+
+    const minutesPerDay  = hoursPerDay * 60;
+    const matchesPerDay  = minutesPerDay / avgMatchMin;
+
+    const rainbowPerDay  = matchesPerDay * rainbowRate;
+    const goldenPerDay   = matchesPerDay * goldenRate;
+    const bluePerDay     = matchesPerDay * blueRate;
+    const totalCrystals  = rainbowPerDay + goldenPerDay + bluePerDay;
+
+    const skipCostRainbow = g('skipRainbow');
+    const skipCostGolden  = g('skipGolden');
+    const skipCostBlue    = g('skipBlue');
+
+    const skipCostPerDay =
+      rainbowPerDay * skipCostRainbow +
+      goldenPerDay  * skipCostGolden  +
+      bluePerDay    * skipCostBlue;
+
+    let budRainbow, budGolden, budBlue;
+    if (skipCostPerDay <= mogpayBudget) {
+      budRainbow = rainbowPerDay;
+      budGolden  = goldenPerDay;
+      budBlue    = bluePerDay;
+    } else {
+      const ratio = mogpayBudget / skipCostPerDay;
+      budRainbow  = rainbowPerDay * ratio;
+      budGolden   = goldenPerDay  * ratio;
+      budBlue     = bluePerDay    * ratio;
+    }
+
+    const mogpaySpentA = Math.min(skipCostPerDay, mogpayBudget);
+
+    const eggsFromCrystalsA =
+      (budRainbow * CRYSTALS.rainbow.eggs +
+       budGolden  * CRYSTALS.golden.eggs  +
+       budBlue    * CRYSTALS.blue.eggs) * boost;
+
+    const starsFromCrystalsA =
+      (budRainbow * CRYSTALS.rainbow.stars +
+       budGolden  * CRYSTALS.golden.stars  +
+       budBlue    * CRYSTALS.blue.stars) * boost;
+
+    const ticketsFromStarsA = starsFromCrystalsA / 1000;
+
+    const avgOpenHours =
+      rainbowRate * CRYSTALS.rainbow.hours +
+      goldenRate  * CRYSTALS.golden.hours  +
+      blueRate    * CRYSTALS.blue.hours;
+
+    const naturalCrystalsPerDay = avgOpenHours > 0
+      ? Math.min(totalCrystals, crystalSlots * (24 / avgOpenHours))
+      : 0;
+
+    const totalRate    = rainbowRate + goldenRate + blueRate;
+    const naturalRatio = totalRate > 0 ? Math.min(1, naturalCrystalsPerDay / Math.max(totalCrystals, 0.001)) : 0;
+    const natRainbow   = rainbowPerDay * naturalRatio;
+    const natGolden    = goldenPerDay  * naturalRatio;
+    const natBlue      = bluePerDay    * naturalRatio;
+
+    const eggsNatural =
+      (natRainbow * CRYSTALS.rainbow.eggs +
+       natGolden  * CRYSTALS.golden.eggs  +
+       natBlue    * CRYSTALS.blue.eggs) * boost;
+
+    const starsNatural =
+      (natRainbow * CRYSTALS.rainbow.stars +
+       natGolden  * CRYSTALS.golden.stars  +
+       natBlue    * CRYSTALS.blue.stars) * boost;
+
+    const ticketsNatural = starsNatural / 1000;
+
+    const expectedEggsPerDrawBase =
+      (pctR / 100) * eggsR +
+      (pctSR / 100) * eggsSR +
+      (pctUR / 100) * eggsUR;
+
+    const expectedEggsPerDraw = expectedEggsPerDrawBase * bannerMult;
+
+    const drawsBought    = mogpayBudget / mogpayPerDraw;
+    const eggsFromBannerB = drawsBought * expectedEggsPerDraw;
+    const totalEggsRouteB = eggsFromBannerB;
+    const totalEggsRouteA = eggsFromCrystalsA;
+
+    renderBannerSim({ pctR, pctSR, pctUR, eggsR, eggsSR, eggsUR, expectedEggsPerDraw, expectedEggsPerDrawBase, bannerMult, mogpayBudget, mogpayPerDraw, drawsBought });
+    renderDailyStats({ matchesPerDay, rainbowPerDay, goldenPerDay, bluePerDay, eggsNatural, starsNatural, ticketsNatural, boost, naturalCrystalsPerDay, mogpaySpentA, skipCostPerDay });
+    renderCrystalBars({ rainbowPerDay, goldenPerDay, bluePerDay, totalCrystals });
+    renderComparison({
+      budRainbow, budGolden, budBlue,
+      eggsFromCrystalsA, starsFromCrystalsA, ticketsFromStarsA, totalEggsRouteA,
+      eggsFromBannerB, totalEggsRouteB,
+      mogpayBudget, drawsBought, expectedEggsPerDraw, mogpayPerDraw,
+      eggsNatural, starsNatural, ticketsNatural,
+      boost, bannerMult
+    });
+    renderVerdict(totalEggsRouteA, totalEggsRouteB, mogpayBudget, mogpaySpentA);
+    renderProjection({ totalEggsRouteA, totalEggsRouteB, eggsFromCrystalsA, eggsNatural, eggsFromBannerB, starsFromCrystalsA, starsNatural, ticketsFromStarsA, ticketsNatural, drawsBought });
+    renderSensitivity({ rainbowRate, goldenRate, blueRate, boost, bannerMult, avgMatchMin, mogpayPerDraw, expectedEggsPerDraw, expectedEggsPerDrawBase, totalEggsRouteA, totalEggsRouteB, mogpayBudget, mogpaySpentA, matchesPerDay, winRate });
+    renderSessionStats({ matchesPerDay, avgMatchMin, hoursPerDay, boost, bannerMult, winRate, avgOpenHours });
+  }
+
+  function fmt(n, decimals=0) {
+    if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+    if (n >= 1000) return (n/1000).toFixed(1) + 'k';
+    return n.toFixed(decimals);
+  }
+
+  function renderBannerSim(d) {
+    const el = document.getElementById('bannerSimResult');
+    if (!el) return;
+    el.innerHTML = `
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:6px">
+        <span>R: <strong style="color:var(--muted)">${d.pctR.toFixed(1)}%</strong></span>
+        <span>SR: <strong style="color:var(--gold)">${d.pctSR.toFixed(1)}%</strong></span>
+        <span>UR: <strong style="color:var(--purple)">${d.pctUR.toFixed(1)}%</strong></span>
+      </div>
+      <div style="display:flex;height:16px;border-radius:4px;overflow:hidden;margin-bottom:8px">
+        <div style="width:${d.pctR.toFixed(1)}%;background:#475569"></div>
+        <div style="width:${d.pctSR.toFixed(1)}%;background:var(--gold)"></div>
+        <div style="width:${d.pctUR.toFixed(1)}%;background:var(--purple)"></div>
+      </div>
+      Média por draw: <strong style="color:var(--green)">${fmt(d.expectedEggsPerDrawBase, 0)} ovos</strong>
+      ${d.bannerMult > 1 ? `<span style="color:var(--purple)"> × 2 season = <strong>${fmt(d.expectedEggsPerDraw, 0)}</strong></span>` : ''}
+      <br>
+      Com ${fmt(d.mogpayBudget)} mogpay → <strong style="color:var(--accent)">${d.drawsBought.toFixed(1)} draws</strong>
+    `;
+  }
+
+  function renderDailyStats(d) {
+    document.getElementById('dailyStats').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-label">Partidas/dia</div>
+        <div class="stat-value accent">${fmt(d.matchesPerDay, 0)}</div>
+        <div class="stat-sub">${d.matchesPerDay > 0 ? (d.matchesPerDay * (g('matchMin')+g('matchMax'))/2/60).toFixed(1) : 0}h de jogo</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Cristais ganhos/dia</div>
+        <div class="stat-value">${fmt(d.rainbowPerDay+d.goldenPerDay+d.bluePerDay, 1)}</div>
+        <div class="stat-sub">${fmt(d.naturalCrystalsPerDay,1)} abertos naturalmente</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ovos (farming natural)</div>
+        <div class="stat-value gold">${fmt(d.eggsNatural)}</div>
+        <div class="stat-sub">boost ${d.boost}× cristais</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Estrelas/dia (natural)</div>
+        <div class="stat-value rainbow">${fmt(d.starsNatural, 0)}</div>
+        <div class="stat-sub">→ ${d.ticketsNatural.toFixed(2)} tickets/dia</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Custo skip TOTAL/dia</div>
+        <div class="stat-value red">${fmt(d.skipCostPerDay)}</div>
+        <div class="stat-sub">budget: ${fmt(d.mogpaySpentA)} mogpay</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Arco-Íris / Dourado / Azul</div>
+        <div class="stat-value rainbow">${fmt(d.rainbowPerDay, 1)}</div>
+        <div class="stat-sub">${fmt(d.goldenPerDay,1)} dour · ${fmt(d.bluePerDay,1)} azuis</div>
+      </div>
+    `;
+  }
+
+  function renderCrystalBars(d) {
+    const total = d.totalCrystals || 1;
+    document.getElementById('crystalBars').innerHTML = `
+      <div class="bar-wrap">
+        <div class="bar-label"><span>🌈 Arco-Íris/dia</span><span>${d.rainbowPerDay.toFixed(2)}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(d.rainbowPerDay/total*100).toFixed(1)}%;background:linear-gradient(90deg,#a855f7,#06b6d4)"></div></div>
+      </div>
+      <div class="bar-wrap" style="margin-top:10px">
+        <div class="bar-label"><span>✨ Dourado/dia</span><span>${d.goldenPerDay.toFixed(2)}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(d.goldenPerDay/total*100).toFixed(1)}%;background:var(--gold)"></div></div>
+      </div>
+      <div class="bar-wrap" style="margin-top:10px">
+        <div class="bar-label"><span>💙 Azul/dia</span><span>${d.bluePerDay.toFixed(2)}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(d.bluePerDay/total*100).toFixed(1)}%;background:var(--blue-c)"></div></div>
+      </div>
+    `;
+  }
+
+  function renderComparison(d) {
+    const winnerA = d.totalEggsRouteA >= d.totalEggsRouteB;
+    document.getElementById('cmpTableBody').innerHTML = `
+      <tr>
+        <td>
+          <strong>🔮 Rota A — Skip Cristais</strong><br>
+          <span style="color:var(--muted);font-size:11px">${fmt(d.mogpayBudget)} mogpay → pular timers</span>
+        </td>
+        <td>
+          ${fmt(d.budRainbow,1)} 🌈<br>
+          ${fmt(d.budGolden,1)} ✨<br>
+          ${fmt(d.budBlue,1)} 💙
+        </td>
+        <td class="${winnerA ? 'winner' : ''}">
+          ${fmt(d.eggsFromCrystalsA)}
+          <div style="font-size:10px;color:var(--gold);margin-top:2px">boost ×${d.boost}</div>
+        </td>
+        <td style="color:var(--muted);font-size:12px">—</td>
+        <td>
+          <span style="color:var(--accent);font-weight:700">${fmt(d.starsFromCrystalsA,0)}</span> ⭐<br>
+          <span style="font-size:10px;color:var(--muted)">${d.ticketsFromStarsA.toFixed(2)} tickets/dia</span>
+        </td>
+        <td class="${winnerA ? 'winner' : 'loser'}" style="font-size:18px;font-weight:800">${fmt(d.totalEggsRouteA)}</td>
+        <td>${winnerA ? '<span class="badge-win">✓ MELHOR</span>' : '<span class="badge-lose">PIOR</span>'}</td>
+      </tr>
+      <tr>
+        <td>
+          <strong>🎫 Rota B — Draws no Banner</strong><br>
+          <span style="color:var(--muted);font-size:11px">${fmt(d.mogpayBudget)} mogpay → ${fmt(d.drawsBought,1)} draws</span>
+        </td>
+        <td style="color:var(--muted);font-size:12px">—</td>
+        <td style="color:var(--muted);font-size:12px">—</td>
+        <td class="${!winnerA ? 'winner' : ''}">
+          ${fmt(d.eggsFromBannerB)}
+          ${d.bannerMult > 1 ? '<div style="font-size:10px;color:var(--purple);margin-top:2px">×2 season pass</div>' : ''}
+        </td>
+        <td style="color:var(--muted);font-size:12px">—<br><span style="font-size:10px">tickets via draws</span></td>
+        <td class="${!winnerA ? 'winner' : 'loser'}" style="font-size:18px;font-weight:800">${fmt(d.totalEggsRouteB)}</td>
+        <td>${!winnerA ? '<span class="badge-win">✓ MELHOR</span>' : '<span class="badge-lose">PIOR</span>'}</td>
+      </tr>
+      <tr style="background:rgba(99,102,241,.05)">
+        <td colspan="7" style="padding:10px 12px">
+          <span style="font-size:11px;color:var(--muted)">
+            🌿 <strong style="color:var(--text)">Base comum (farming natural, sem gastar mogpay extra):</strong>
+            ${fmt(d.eggsNatural)} ovos · ${fmt(d.starsNatural,0)} estrelas · ${d.ticketsNatural.toFixed(2)} tickets/dia
+            <span style="color:var(--gold)">(boost ×${d.boost} cristais)</span>
+          </span>
+        </td>
+      </tr>
+    `;
+  }
+
+  function renderVerdict(routeA, routeB, budget, actualSpent) {
+    const box = document.getElementById('verdictBox');
+    const title = document.getElementById('verdictTitle');
+    const text = document.getElementById('verdictText');
+    const diff = routeA - routeB;
+    const diffPct = routeB > 0 ? (diff / routeB * 100).toFixed(1) : 0;
+    const effA = actualSpent > 0 ? (routeA / actualSpent).toFixed(2) : '∞';
+    const effB = budget > 0 ? (routeB / budget).toFixed(2) : '∞';
+
+    if (Math.abs(diff) < routeB * 0.05) {
+      box.className = 'verdict neutral';
+      title.textContent = '⚖️ Praticamente Equivalente';
+      text.innerHTML = `Diferença de apenas <strong>${Math.abs(diffPct)}%</strong>. Considere o bônus de UR e tickets acumulados via estrelas ao escolher.`;
+      return;
+    }
+
+    if (routeA > routeB) {
+      box.className = 'verdict positive';
+      title.textContent = '✅ Vale a pena fazer skip dos cristais!';
+      text.innerHTML = `Skip de cristais rende <strong>${fmt(diff)}</strong> ovos a mais por dia (<strong>${diffPct}% superior</strong>). 
+        Eficiência: <strong>${effA} ovos/mogpay</strong> (skip) vs <strong>${effB} ovos/mogpay</strong> (banner). 
+        Além dos ovos, você acumula estrelas → tickets passivos para draws futuros sem custo extra.`;
+    } else {
+      box.className = 'verdict negative';
+      title.textContent = '❌ Comprar draws no banner rende mais ovos';
+      text.innerHTML = `Usar mogpay direto no banner gera <strong>${fmt(-diff)}</strong> ovos a mais por dia (<strong>${Math.abs(diffPct)}% superior</strong>). 
+        Eficiência: <strong>${effB} ovos/mogpay</strong> (banner) vs <strong>${effA} ovos/mogpay</strong> (skip). 
+        Tente reduzir os custos de skip ou aumentar a taxa de vitória para tornar o cristal farming mais viável.`;
+    }
+  }
+
+  function renderProjection(d) {
+    const days = [7, 14, 30, 90];
+    const winnerIsA = d.totalEggsRouteA >= d.totalEggsRouteB;
+    const rows = [
+      { label: '🔮 Ovos cristais — Rota A (skip)',    key: 'A', fn: n => d.eggsFromCrystalsA * n },
+      { label: '🎫 Ovos banner — Rota B',             key: 'B', fn: n => d.eggsFromBannerB * n },
+      { label: '🌿 Ovos farming natural (base)',              fn: n => d.eggsNatural * n },
+      { label: '─── Total Rota A (skip)',              key: 'A', fn: n => d.totalEggsRouteA * n, bold: true },
+      { label: '─── Total Rota B (banner)',            key: 'B', fn: n => d.totalEggsRouteB * n, bold: true },
+      { label: '⭐ Tickets via estrelas (Rota A)',            fn: n => d.ticketsFromStarsA * n },
+      { label: '⭐ Tickets via estrelas (natural)',           fn: n => d.ticketsNatural * n },
+      { label: '🎟️ Draws comprados — Rota B',               fn: n => d.drawsBought * n },
+      { label: '🥚 Vantagem Rota A vs B',                    fn: n => (d.totalEggsRouteA - d.totalEggsRouteB) * n, diff: true },
+    ];
+
+    let html = '';
+    rows.forEach(row => {
+      const isSep = row.label.startsWith('───');
+      html += `<tr${isSep ? ' style="border-top:1px solid var(--border)"' : ''}>`;
+      html += `<td${row.bold ? ' style="font-weight:800;color:var(--text)"' : ''}>${row.label}</td>`;
+      days.forEach(n => {
+        const val = row.fn(n);
+        let cls = '';
+        if (row.key === 'A') cls = winnerIsA ? 'better' : 'worse';
+        if (row.key === 'B') cls = !winnerIsA ? 'better' : 'worse';
+        if (row.diff) cls = val >= 0 ? 'better' : 'worse';
+        html += `<td class="${cls}"${row.bold ? ' style="font-weight:800"' : ''}>${fmt(val)}</td>`;
+      });
+      html += '</tr>';
+    });
+    document.getElementById('projTableBody').innerHTML = html;
+  }
+
+  function renderSensitivity(d) {
+    const eggsPerMogpayA = d.mogpaySpentA > 0 ? d.totalEggsRouteA / d.mogpaySpentA : 0;
+    const eggsPerMogpayB = d.mogpayBudget > 0 ? d.totalEggsRouteB / d.mogpayBudget : 0;
+
+    const eggsPerMatchCrystal =
+      (d.rainbowRate * CRYSTALS.rainbow.eggs +
+       d.goldenRate  * CRYSTALS.golden.eggs  +
+       d.blueRate    * CRYSTALS.blue.eggs) * d.boost;
+
+    const starsPerMatch =
+      (d.rainbowRate * CRYSTALS.rainbow.stars +
+       d.goldenRate  * CRYSTALS.golden.stars  +
+       d.blueRate    * CRYSTALS.blue.stars) * d.boost;
+
+    const matchesPerTicket = starsPerMatch > 0 ? (1000 / starsPerMatch) : Infinity;
+    const matchesPer20Draws = starsPerMatch > 0 ? (20000 / starsPerMatch) : Infinity;
+
+    const urPerDayA =
+      (g('skipRainbow') > 0 ? (d.rainbowRate * d.matchesPerDay * Math.min(d.mogpayBudget / (d.rainbowRate * g('skipRainbow') * d.matchesPerDay + 0.001), 1)) : 0) * 0.05 +
+      (g('skipGolden') > 0  ? (d.goldenRate  * d.matchesPerDay * Math.min(d.mogpayBudget / (d.goldenRate  * g('skipGolden')  * d.matchesPerDay + 0.001), 1)) : 0) * 0.025 +
+      (g('skipBlue') > 0    ? (d.blueRate    * d.matchesPerDay * Math.min(d.mogpayBudget / (d.blueRate    * g('skipBlue')    * d.matchesPerDay + 0.001), 1)) : 0) * 0.01;
+
+    const pctUR = g('pctUR') / 100;
+    const urPerDayB = (d.mogpayBudget / d.mogpayPerDraw) * pctUR;
+
+    document.getElementById('sensGrid').innerHTML = `
+      <div class="sens-item">
+        <div class="s-label">Ovos por mogpay — Rota A (skip)</div>
+        <div class="s-value" style="color:var(--accent)">${eggsPerMogpayA.toFixed(2)}</div>
+        <div class="s-note">vs ${eggsPerMogpayB.toFixed(2)} na Rota B (banner)</div>
+      </div>
+      <div class="sens-item">
+        <div class="s-label">Ovos por partida (cristal médio)</div>
+        <div class="s-value" style="color:var(--green)">${fmt(eggsPerMatchCrystal, 0)}</div>
+        <div class="s-note">boost ×${d.boost} aplicado</div>
+      </div>
+      <div class="sens-item">
+        <div class="s-label">Ovos por draw esperado</div>
+        <div class="s-value" style="color:var(--gold)">${fmt(d.expectedEggsPerDraw, 0)}</div>
+        <div class="s-note">${d.bannerMult > 1 ? `base ${fmt(d.expectedEggsPerDrawBase,0)} × 2 season` : `sem season pass`}</div>
+      </div>
+      <div class="sens-item">
+        <div class="s-label">UR esperados/dia — Rota A</div>
+        <div class="s-value" style="color:var(--purple)">${urPerDayA.toFixed(2)}</div>
+        <div class="s-note">chance por cristal aberto</div>
+      </div>
+      <div class="sens-item">
+        <div class="s-label">UR esperados/dia — Rota B</div>
+        <div class="s-value" style="color:var(--purple)">${urPerDayB.toFixed(2)}</div>
+        <div class="s-note">${pctUR*100}% × ${(d.mogpayBudget/d.mogpayPerDraw).toFixed(1)} draws</div>
+      </div>
+      <div class="sens-item">
+        <div class="s-label">Partidas até 1 ticket (estrelas)</div>
+        <div class="s-value">${isFinite(matchesPerTicket) ? matchesPerTicket.toFixed(0) : '∞'}</div>
+        <div class="s-note">1000 estrelas = 1 ticket</div>
+      </div>
+      <div class="sens-item">
+        <div class="s-label">Partidas até draw ×20 (só estrelas)</div>
+        <div class="s-value">${isFinite(matchesPer20Draws) ? matchesPer20Draws.toFixed(0) : '∞'}</div>
+        <div class="s-note">20 tickets = draw ×20</div>
+      </div>
+      <div class="sens-item">
+        <div class="s-label">Ovos por ticket (via estrelas)</div>
+        <div class="s-value" style="color:var(--gold)">${fmt(d.expectedEggsPerDraw, 0)}</div>
+        <div class="s-note">1 ticket = 1 draw = ${fmt(d.expectedEggsPerDraw,0)} ovos esperados</div>
+      </div>
+    `;
+  }
+
+  function renderSessionStats(d) {
+    document.getElementById('sessionStats').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-label">Partidas/dia</div>
+        <div class="stat-value accent">${d.matchesPerDay.toFixed(0)}</div>
+        <div class="stat-sub">avg ${d.avgMatchMin} min/partida</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Taxa de vitória</div>
+        <div class="stat-value green">${(d.winRate*100).toFixed(0)}%</div>
+        <div class="stat-sub">${(d.matchesPerDay*d.winRate).toFixed(0)} vitórias/dia</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Boost Pass (cristais)</div>
+        <div class="stat-value gold">${d.boost}×</div>
+        <div class="stat-sub">${d.boost > 1 ? '✓ ativo — ovos + estrelas' : 'inativo'}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Season Pass (banner)</div>
+        <div class="stat-value purple">${d.bannerMult}×</div>
+        <div class="stat-sub">${d.bannerMult > 1 ? '✓ ativo — ovos banner' : 'inativo'}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tempo médio abertura</div>
+        <div class="stat-value">${d.avgOpenHours.toFixed(1)}h</div>
+        <div class="stat-sub">ponderado pela distribuição</div>
+      </div>
+    `;
+  }
+
+  document.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('input', compute);
+    el.addEventListener('change', compute);
+  });
+
+  loadSettings();
+  compute();
+</script>
+</body>
+</html>
